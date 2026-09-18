@@ -34,7 +34,7 @@
   function add(item) {
     var found = cart.filter(function (it) { return it.codigo === item.codigo; })[0];
     if (found) found.qty += 1;
-    else cart.push({ codigo: item.codigo, nombre: item.nombre, precio: Number(item.precio) || 0, foto: item.foto || '', qty: 1 });
+    else cart.push({ codigo: item.codigo, nombre: item.nombre, precio: Number(item.precio) || 0, foto: item.foto || '', qty: 1, preorden: !!item.preorden, llegada: item.llegada || '' });
     save(cart);
   }
   function setQty(codigo, qty) {
@@ -45,11 +45,20 @@
   function remove(codigo) { cart = cart.filter(function (it) { return it.codigo !== codigo; }); save(cart); }
   function clear() { cart = []; save(cart); }
 
+  /* Aviso que la clienta debe aceptar antes de pedir un PRE-ORDEN. */
+  function preordenAviso(llegada) {
+    return '🟡 Este producto es PRE-ORDEN.\n' +
+      'Lo pedimos especialmente para ti.\n' +
+      'Llegada estimada: ' + (llegada || '2 a 3 semanas') + '.\n' +
+      'Si hubiera alguna demora, te avisamos 💛\n\n¿Deseas continuar?';
+  }
+
   /* ---------- mensaje de WhatsApp ---------- */
   function pedidoText() {
     var lineas = cart.map(function (it) {
       var sub = money(it.precio * it.qty);
-      return '• *' + it.codigo + '* — ' + it.nombre + '  ×' + it.qty + '  ·  ' + sub;
+      var tag = it.preorden ? '  (PRE-ORDEN · llegada ' + (it.llegada || '2 a 3 semanas') + ')' : '';
+      return '• *' + it.codigo + '* — ' + it.nombre + '  ×' + it.qty + '  ·  ' + sub + tag;
     }).join('\n');
     return '¡Hola Kialo bebé! 💛 Quiero pedir estos productos:\n\n' +
       lineas + '\n\nTotal: *' + money(total()) + '*\n\n(desde ' + SITE + ')';
@@ -189,7 +198,7 @@
         (img ? '<img src="' + img + '" alt="' + esc(it.nombre) + '" loading="lazy">' : '<img alt="">') +
         '<div class="k-it-info">' +
           '<span class="k-it-name">' + esc(it.nombre) + '</span>' +
-          '<span class="k-it-cod">' + esc(it.codigo) + '</span>' +
+          '<span class="k-it-cod">' + esc(it.codigo) + (it.preorden ? ' · 🟡 Pre-Orden' : '') + '</span>' +
           '<div class="k-it-price">' + money(it.precio * it.qty) + '</div>' +
         '</div>' +
         '<div class="k-qty">' +
@@ -218,20 +227,33 @@
     var btn = e.target.closest ? e.target.closest('.js-add-cart') : null;
     if (!btn) return;
     e.preventDefault();
+    var pre = btn.getAttribute('data-preorden') === '1';
+    if (pre && !window.confirm(preordenAviso(btn.getAttribute('data-llegada')))) return;
     add({
       codigo: btn.getAttribute('data-codigo'),
       nombre: btn.getAttribute('data-nombre'),
       precio: btn.getAttribute('data-precio'),
-      foto: btn.getAttribute('data-foto')
+      foto: btn.getAttribute('data-foto'),
+      preorden: pre,
+      llegada: btn.getAttribute('data-llegada') || ''
     });
     btn.classList.add('added');
     setTimeout(function () { btn.classList.remove('added'); }, 700);
+  }
+
+  /* delegación: botón "Pedir por WhatsApp" de una ficha PRE-ORDEN.
+     Pide aceptar el aviso antes de abrir WhatsApp. */
+  function onPreordenBuyClick(e) {
+    var a = e.target.closest ? e.target.closest('.js-preorden-buy') : null;
+    if (!a) return;
+    if (!window.confirm(preordenAviso(a.getAttribute('data-llegada')))) e.preventDefault();
   }
 
   function init() {
     injectStyles();
     injectDom();
     document.addEventListener('click', onAddClick);
+    document.addEventListener('click', onPreordenBuyClick);
     render();
   }
 

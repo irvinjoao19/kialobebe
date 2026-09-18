@@ -56,6 +56,8 @@ function paginaProducto(p, tienda, categorias) {
   const wa = num => `https://wa.me/${num}?text=`;
   const agotado = !!p.agotado;
   const esNuevo = p.createdAt && (Date.now() - new Date(p.createdAt).getTime()) < 21 * 864e5;
+  const preorden = p.modalidad === 'preorden';
+  const llegada = p.preordenLlegada || '2 a 3 semanas';
   const pedidoMsg = color => {
     const cod = p.codigo ? (color ? `${p.codigo}-${up(color)}` : p.codigo) : '';
     const colorTxt = color ? color.charAt(0).toUpperCase() + color.slice(1) : '';
@@ -82,7 +84,7 @@ function paginaProducto(p, tienda, categorias) {
       url,
       priceCurrency: 'PEN',
       price: String(p.precio),
-      availability: agotado ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      availability: agotado ? 'https://schema.org/OutOfStock' : preorden ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
     },
   };
@@ -102,6 +104,7 @@ function paginaProducto(p, tienda, categorias) {
     : `<div class="p-main${agotado ? ' agotado' : ''} p-noimg">📷</div>`;
 
   const specs = [
+    preorden ? `<div class="spec"><span class="e">📦</span><span><b>Llegada estimada:</b> ${esc(llegada)}</span></div>` : '',
     tallas.length ? `<div class="spec"><span class="e">📏</span><span><b>Tallas:</b> ${esc(tallas.join(' · '))}</span></div>` : '',
     p.material ? `<div class="spec"><span class="e">🧵</span><span><b>Material:</b> ${esc(p.material)}</span></div>` : '',
     p.genero ? `<div class="spec"><span class="e">👶</span><span><b>Para:</b> ${esc(p.genero)}</span></div>` : '',
@@ -169,6 +172,7 @@ function paginaProducto(p, tienda, categorias) {
   .p-cat{display:inline-block;font-family:"Fredoka",sans-serif;font-weight:500;font-size:.78rem;color:#fff;background:var(--coral);padding:4px 13px;border-radius:999px;margin-bottom:12px}
   .p-cat.nuevo{background:var(--green)}
   .p-cat.agotado{background:#6b7280}
+  .p-cat.preorden{background:var(--yellow);color:#5a4a12}
   .p-main.agotado img{filter:grayscale(.5);opacity:.75}
   .p-buy.consultar{background:#6b7280;box-shadow:0 10px 24px rgba(107,114,128,.3)}
   .p-name{font-size:2rem;line-height:1.1}
@@ -205,6 +209,7 @@ function paginaProducto(p, tienda, categorias) {
       <a href="/productos/">🛍️ Todo</a>
       <a href="/productos/?cat=novedades">✨ Novedades</a>
       <a href="/productos/?oferta=1">🏷️ Ofertas</a>
+      <a href="/productos/?preorden=1">🟡 Pre-Orden</a>
       <a href="/nosotros/">Nosotros</a>
       <a href="/envios/">Envíos</a>
     </div></nav>
@@ -215,7 +220,7 @@ function paginaProducto(p, tienda, categorias) {
     <div class="p-grid">
       <div class="p-gallery">${galeria}</div>
       <div class="p-info">
-        ${agotado ? `<span class="p-cat agotado">🚫 Agotado</span> ` : esNuevo ? `<span class="p-cat nuevo">✨ Nuevo</span> ` : ''}${catNom ? `<span class="p-cat">${esc(catNom)}</span>` : ''}
+        ${agotado ? `<span class="p-cat agotado">🚫 Agotado</span> ` : esNuevo ? `<span class="p-cat nuevo">✨ Nuevo</span> ` : ''}${preorden && !agotado ? `<span class="p-cat preorden">🟡 Pre-Orden</span> ` : ''}${catNom ? `<span class="p-cat">${esc(catNom)}</span>` : ''}
         <h1 class="p-name">${esc(p.nombre)}</h1>
         <div class="p-price"><span class="p-now">S/ ${p.precio}</span>${hayOferta ? `<span class="p-old">S/ ${p.antes}</span><span class="p-save">Ahorra S/ ${p.antes - p.precio}</span>` : ''}</div>
         <p class="p-detalle">${esc(p.detalle || p.desc || '')}</p>
@@ -223,7 +228,7 @@ function paginaProducto(p, tienda, categorias) {
         ${colores}
         ${agotado
           ? `<a id="pBuy" class="btn p-buy consultar" target="_blank" rel="noopener" href="${wa(tienda.whatsapp)}${consultaMsg(null)}">${WA_SVG}Consultar cuándo llega</a>`
-          : `<div class="p-actions"><a id="pBuy" class="btn p-buy" target="_blank" rel="noopener" href="${wa(tienda.whatsapp)}${pedidoMsg(null)}">${WA_SVG}Pedir por WhatsApp</a><button class="k-cartbtn js-add-cart" aria-label="Agregar al carrito" title="Agregar al carrito" data-codigo="${esc(p.codigo || '')}" data-nombre="${esc(p.nombre)}" data-precio="${p.precio}" data-foto="${esc(fotos[0] || '')}"></button></div>`}
+          : `<div class="p-actions"><a id="pBuy" class="btn p-buy${preorden ? ' js-preorden-buy' : ''}"${preorden ? ` data-llegada="${esc(llegada)}"` : ''} target="_blank" rel="noopener" href="${wa(tienda.whatsapp)}${pedidoMsg(null)}">${WA_SVG}Pedir por WhatsApp</a><button class="k-cartbtn js-add-cart" aria-label="Agregar al carrito" title="Agregar al carrito" data-codigo="${esc(p.codigo || '')}" data-nombre="${esc(p.nombre)}" data-precio="${p.precio}" data-foto="${esc(fotos[0] || '')}"${preorden ? ` data-preorden="1" data-llegada="${esc(llegada)}"` : ''}></button></div>`}
         <a class="p-back" href="/productos/">← Seguir viendo el catálogo</a>
       </div>
     </div>

@@ -416,6 +416,50 @@
       z-index: 2
     }
 
+    .badge-preorden {
+      position: absolute;
+      top: 11px;
+      left: 11px;
+      background: var(--yellow);
+      color: #5a4a12;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 600;
+      font-size: .72rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .14);
+      z-index: 2
+    }
+
+    .p-preorden {
+      font-size: .78rem;
+      font-weight: 700;
+      color: #8a6d1e;
+      background: #fdf6e3;
+      border-radius: 8px;
+      padding: 5px 9px;
+      margin: 2px 0 4px
+    }
+
+    .preorden-intro {
+      background: #fffdf5;
+      border: 1px solid #fde9b8;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 14px
+    }
+
+    .preorden-intro h2 {
+      margin: 0 0 4px
+    }
+
+    .preorden-intro p {
+      margin: 0 0 8px;
+      color: var(--ink-soft);
+      font-size: .92rem;
+      line-height: 1.5
+    }
+
     .ph.agotado img {
       filter: grayscale(.5);
       opacity: .72
@@ -709,6 +753,7 @@
         <a href="/productos/">🛍️ Todo</a>
         <a href="/productos/?cat=novedades">✨ Novedades</a>
         <a href="/productos/?oferta=1">🏷️ Ofertas</a>
+        <a href="/productos/?preorden=1">🟡 Pre-Orden</a>
         <a href="/nosotros/">Nosotros</a>
         <a href="/envios/">Envíos</a>
       </div>
@@ -724,6 +769,16 @@
       <div class="grid" id="gridFeed">
         <div class="loading">Cargando productos… 💛</div>
       </div>
+    </section>
+
+    <!-- Pre-Orden Kialo (se muestra solo si hay productos en pre-orden) -->
+    <section class="sec" id="secPreorden" style="margin-top:28px;display:none">
+      <div class="preorden-intro">
+        <h2>✨ PRE-ORDEN KIALO</h2>
+        <p>¿Te gustó un modelito que todavía no tenemos? Puedes pedirlo por PRE-ORDEN 💛<br>📦 Tiempo estimado de llegada: 2 a 3 semanas.</p>
+        <a class="vertodo" href="/productos/?preorden=1">Ver todos →</a>
+      </div>
+      <div class="grid" id="gridPreorden"></div>
     </section>
 
     <!-- CTA catálogo -->
@@ -771,6 +826,7 @@
     const FEED_MAX = 10;             // cuántos productos en la home
     const DIAS_NUEVO = 21;           // "Nuevo" = agregado en los últimos N días
     const esNuevo = p => p.createdAt && (Date.now() - new Date(p.createdAt).getTime()) < DIAS_NUEVO * 864e5;
+    const esPreorden = p => p.modalidad === 'preorden';
     const wa = (num, msg) => `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const slugify = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -817,21 +873,33 @@
       g.innerHTML = '';
       if (!feed.length) g.innerHTML = '<div class="empty">¡Pronto agregaremos productos! 💛 Escríbenos por WhatsApp.</div>';
       else feed.forEach(p => g.appendChild(card(p, num)));
+
+      // Sección Pre-Orden Kialo: solo si hay productos en pre-orden.
+      const pre = prods.filter(esPreorden);
+      if (pre.length) {
+        const gPre = document.getElementById('gridPreorden');
+        gPre.innerHTML = '';
+        pre.slice(0, FEED_MAX).forEach(p => gPre.appendChild(card(p, num)));
+        document.getElementById('secPreorden').style.display = '';
+      }
     }
 
     function card(p, num) {
       const agotado = !!p.agotado;
+      const preorden = esPreorden(p);
       const badges = agotado
         ? `<span class="badge-agotado">Agotado</span>`
-        : `${(p.antes && p.antes > p.precio) ? `<span class="save">Ahorra S/ ${p.antes - p.precio}</span>` : ''}${esNuevo(p) ? `<span class="badge-nuevo">✨ Nuevo</span>` : ''}`;
+        : `${preorden ? `<span class="badge-preorden">🟡 Pre-Orden</span>` : (p.antes && p.antes > p.precio) ? `<span class="save">Ahorra S/ ${p.antes - p.precio}</span>` : ''}${esNuevo(p) ? `<span class="badge-nuevo">✨ Nuevo</span>` : ''}`;
       const old = (p.antes && p.antes > p.precio) ? `<span class="p-old">S/ ${p.antes}</span>` : '';
       const dots = (p.colores && p.colores.length)
         ? `<div class="p-meta">${p.colores.map(c => `<span class="dot" style="background:${hexDe(c)}" title="${esc(c)}"></span>`).join('')}</div>` : '';
       const portada = fotosDe(p)[0] || '';
+      const preInfo = preorden ? `<div class="p-preorden">📦 Llegada estimada: ${esc(p.preordenLlegada || '2 a 3 semanas')}</div>` : '';
+      const llegada = esc(p.preordenLlegada || '2 a 3 semanas');
       const boton = agotado
         ? `<a class="p-buy consultar" target="_blank" rel="noopener" href="${wa(num, consultaMsg(p))}">${WA_SVG}Consultar cuándo llega</a>`
-        : `<a class="p-buy" target="_blank" rel="noopener" href="${wa(num, pedidoMsg(p))}">${WA_SVG}Pedir por WhatsApp</a>`;
-      const cartBtn = `<button class="k-cartbtn js-add-cart" aria-label="Agregar al carrito" title="Agregar al carrito" data-codigo="${esc(p.codigo)}" data-nombre="${esc(p.nombre)}" data-precio="${p.precio}" data-foto="${esc(portada)}"></button>`;
+        : `<a class="p-buy${preorden ? ' js-preorden-buy' : ''}"${preorden ? ` data-llegada="${llegada}"` : ''} target="_blank" rel="noopener" href="${wa(num, pedidoMsg(p))}">${WA_SVG}Pedir por WhatsApp</a>`;
+      const cartBtn = `<button class="k-cartbtn js-add-cart" aria-label="Agregar al carrito" title="Agregar al carrito" data-codigo="${esc(p.codigo)}" data-nombre="${esc(p.nombre)}" data-precio="${p.precio}" data-foto="${esc(portada)}"${preorden ? ` data-preorden="1" data-llegada="${llegada}"` : ''}></button>`;
       const acciones = agotado ? boton : `<div class="p-actions">${boton}${cartBtn}</div>`;
       const el = document.createElement('article');
       el.className = 'product';
@@ -841,6 +909,7 @@
           <a class="p-name" href="${prodUrl(p)}">${esc(p.nombre)}</a>
           ${dots}
           <div class="p-price"><span class="p-now">S/ ${p.precio}</span>${old}</div>
+          ${preInfo}
           ${acciones}
         </div>`;
       return el;

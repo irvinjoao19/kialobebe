@@ -106,6 +106,8 @@
   .save{position:absolute;top:11px;left:11px;background:var(--yellow);color:#5a4a12;font-family:"Fredoka",sans-serif;font-weight:600;font-size:.72rem;padding:4px 11px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.1)}
   .badge-nuevo{position:absolute;top:11px;right:11px;background:var(--green);color:#fff;font-family:"Fredoka",sans-serif;font-weight:600;font-size:.72rem;padding:4px 11px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
   .badge-agotado{position:absolute;top:11px;left:11px;background:#6b7280;color:#fff;font-family:"Fredoka",sans-serif;font-weight:600;font-size:.72rem;padding:4px 11px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.14);z-index:2}
+  .badge-preorden{position:absolute;top:11px;left:11px;background:var(--yellow);color:#5a4a12;font-family:"Fredoka",sans-serif;font-weight:600;font-size:.72rem;padding:4px 11px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.14);z-index:2}
+  .p-preorden{font-size:.78rem;font-weight:700;color:#8a6d1e;background:#fdf6e3;border-radius:8px;padding:5px 9px;margin:2px 0 4px}
   .ph.agotado img{filter:grayscale(.5);opacity:.72}
   .p-buy.consultar{background:#6b7280;box-shadow:0 8px 18px rgba(107,114,128,.24)}
   .p-buy.consultar:hover{box-shadow:0 10px 22px rgba(107,114,128,.34)}
@@ -171,6 +173,7 @@
       <a href="/productos/" class="on">🛍️ Todo</a>
       <a href="/productos/?cat=novedades">✨ Novedades</a>
       <a href="/productos/?oferta=1">🏷️ Ofertas</a>
+      <a href="/productos/?preorden=1">🟡 Pre-Orden</a>
       <a href="/nosotros/">Nosotros</a>
       <a href="/envios/">Envíos</a>
     </div></nav>
@@ -262,6 +265,7 @@
     const SITE = 'https://kialobebe.com';
     const DIAS_NUEVO = 21; // "Nuevo" = agregado en los últimos N días
     const esNuevo = p => p.createdAt && (Date.now() - new Date(p.createdAt).getTime()) < DIAS_NUEVO * 864e5;
+    const esPreorden = p => p.modalidad === 'preorden';
     const prodUrl = p => `/productos/${slugify(p.codigo)}/`;
 
     // ── Buscador "general": junta TODOS los campos del producto en un solo texto ──
@@ -296,7 +300,7 @@
     let DATA = null, shown = 0;
     const grid = document.getElementById('grid');
     const moreBtn = document.getElementById('more');
-    const F = { cat:'todos', genero:new Set(), tallas:new Set(), colores:new Set(), pMin:null, pMax:null, nuevo:false, oferta:false, sort:'relevancia', q:'' };
+    const F = { cat:'todos', genero:new Set(), tallas:new Set(), colores:new Set(), pMin:null, pMax:null, nuevo:false, oferta:false, preorden:false, sort:'relevancia', q:'' };
 
     fetch('/productos.json?v=' + Date.now())
       .then(r => r.json())
@@ -318,6 +322,7 @@
         if (catParam === 'novedades') F.nuevo = true; else F.cat = catParam;
       }
       if (params.get('oferta') === '1') F.oferta = true;
+      if (params.get('preorden') === '1') F.preorden = true;
       const qParam = params.get('q');
       if (qParam) { F.q = qParam; document.getElementById('search').value = qParam; }
 
@@ -327,6 +332,7 @@
       }
       if (F.nuevo) document.querySelector('#fFlags [data-flag="nuevo"]')?.classList.add('on');
       if (F.oferta) document.querySelector('#fFlags [data-flag="oferta"]')?.classList.add('on');
+      if (F.preorden) document.querySelector('#fFlags [data-flag="preorden"]')?.classList.add('on');
 
       // listeners
       document.getElementById('search').addEventListener('input', e => { F.q = e.target.value; apply(); });
@@ -388,12 +394,16 @@
       const fF = document.getElementById('fFlags');
       const hayNuevo = DATA.productos.some(p => esNuevo(p));
       const hayOferta = DATA.productos.some(p => p.antes && p.antes > p.precio);
+      const hayPreorden = DATA.productos.some(p => esPreorden(p));
       fF.innerHTML =
         (hayNuevo ? `<button class="fchip cnuevo" data-flag="nuevo">✨ Novedades</button>` : '') +
-        (hayOferta ? `<button class="fchip" data-flag="oferta">🏷️ En oferta</button>` : '');
+        (hayOferta ? `<button class="fchip" data-flag="oferta">🏷️ En oferta</button>` : '') +
+        (hayPreorden ? `<button class="fchip" data-flag="preorden">🟡 Pre-Orden</button>` : '');
       fF.querySelectorAll('.fchip').forEach(b => b.addEventListener('click', () => {
         const on = b.classList.toggle('on');
-        if (b.dataset.flag === 'nuevo') F.nuevo = on; else F.oferta = on;
+        if (b.dataset.flag === 'nuevo') F.nuevo = on;
+        else if (b.dataset.flag === 'preorden') F.preorden = on;
+        else F.oferta = on;
         apply();
       }));
     }
@@ -414,6 +424,7 @@
       if (F.pMax != null) items = items.filter(p => p.precio <= F.pMax);
       if (F.nuevo) items = items.filter(p => esNuevo(p));
       if (F.oferta) items = items.filter(p => p.antes && p.antes > p.precio);
+      if (F.preorden) items = items.filter(p => esPreorden(p));
       const q = norm(F.q).trim();
       if (q) {
         // Cada palabra debe aparecer en ALGÚN campo (búsqueda general por términos).
@@ -430,17 +441,20 @@
 
     function card(p){
       const agotado = !!p.agotado;
+      const preorden = esPreorden(p);
       const badges = agotado
         ? `<span class="badge-agotado">Agotado</span>`
-        : `${(p.antes && p.antes > p.precio) ? `<span class="save">Ahorra S/ ${p.antes - p.precio}</span>` : ''}${esNuevo(p) ? `<span class="badge-nuevo">✨ Nuevo</span>` : ''}`;
+        : `${preorden ? `<span class="badge-preorden">🟡 Pre-Orden</span>` : (p.antes && p.antes > p.precio) ? `<span class="save">Ahorra S/ ${p.antes - p.precio}</span>` : ''}${esNuevo(p) ? `<span class="badge-nuevo">✨ Nuevo</span>` : ''}`;
       const old = (p.antes && p.antes > p.precio) ? `<span class="p-old">S/ ${p.antes}</span>` : '';
       const dots = (p.colores && p.colores.length)
         ? `<div class="p-meta">${p.colores.map(c=>`<span class="dot" style="background:${hexDe(c)}" title="${esc(c)}"></span>`).join('')}</div>` : '';
       const portada = fotosDe(p)[0] || '';
+      const preInfo = preorden ? `<div class="p-preorden">📦 Llegada estimada: ${esc(p.preordenLlegada || '2 a 3 semanas')}</div>` : '';
+      const llegada = esc(p.preordenLlegada || '2 a 3 semanas');
       const boton = agotado
         ? `<a class="p-buy consultar" target="_blank" rel="noopener" href="${wa(DATA.tienda.whatsapp, consultaMsg(p))}">${WA_SVG}Consultar cuándo llega</a>`
-        : `<a class="p-buy" target="_blank" rel="noopener" href="${wa(DATA.tienda.whatsapp, pedidoMsg(p))}">${WA_SVG}Pedir por WhatsApp</a>`;
-      const cartBtn = `<button class="k-cartbtn js-add-cart" aria-label="Agregar al carrito" title="Agregar al carrito" data-codigo="${esc(p.codigo)}" data-nombre="${esc(p.nombre)}" data-precio="${p.precio}" data-foto="${esc(portada)}"></button>`;
+        : `<a class="p-buy${preorden ? ' js-preorden-buy' : ''}"${preorden ? ` data-llegada="${llegada}"` : ''} target="_blank" rel="noopener" href="${wa(DATA.tienda.whatsapp, pedidoMsg(p))}">${WA_SVG}Pedir por WhatsApp</a>`;
+      const cartBtn = `<button class="k-cartbtn js-add-cart" aria-label="Agregar al carrito" title="Agregar al carrito" data-codigo="${esc(p.codigo)}" data-nombre="${esc(p.nombre)}" data-precio="${p.precio}" data-foto="${esc(portada)}"${preorden ? ` data-preorden="1" data-llegada="${llegada}"` : ''}></button>`;
       const acciones = agotado ? boton : `<div class="p-actions">${boton}${cartBtn}</div>`;
       const el = document.createElement('article');
       el.className = 'product';
@@ -450,6 +464,7 @@
           <a class="p-name" href="${prodUrl(p)}">${esc(p.nombre)}</a>
           ${dots}
           <div class="p-price"><span class="p-now">S/ ${p.precio}</span>${old}</div>
+          ${preInfo}
           ${acciones}
         </div>`;
       return el;
