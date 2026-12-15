@@ -203,12 +203,12 @@ function paginaProducto(p, tienda, categorias) {
   @media (max-width:640px){.top-in > .btn-wa{display:none}}
 </style>
   <!-- Tema pastel (capa final de colores; quitar esta línea revierte el tema) -->
-  <link rel="stylesheet" href="/assets/pastel.css?v=1" />
+  <link rel="stylesheet" href="/assets/pastel.css?v=2" />
 </head>
 <body>
   <div class="top">
     <div class="top-in">
-      <a class="brand" href="/"><img src="/assets/img/brand/logo.jpg" alt="Kialo bebé" />Kialo bebé</a>
+      <a class="brand" href="/"><img src="/assets/img/brand/logo.jpg" alt="Kialo bebé" /><span class="brand-txt">Kialo bebé<small class="brand-tag">De nuestra familia a la tuya</small></span></a>
       <a class="btn btn-wa" href="${wa(tienda.whatsapp)}${encodeURIComponent('¡Hola Kialo bebé! 💛 Quiero hacer una consulta')}" target="_blank" rel="noopener">${WA_SVG}WhatsApp</a>
     </div>
     <nav class="navbar"><div class="navbar-in">
@@ -230,6 +230,7 @@ function paginaProducto(p, tienda, categorias) {
         <h1 class="p-name">${esc(p.nombre)}</h1>
         <div class="p-price"><span class="p-now">S/ ${p.precio}</span>${hayOferta ? `<span class="p-old">S/ ${p.antes}</span><span class="p-save">Ahorra S/ ${p.antes - p.precio}</span>` : ''}</div>
         <p class="p-detalle">${esc(p.detalle || p.desc || '')}</p>
+        <p class="p-firma">💛 De nuestra familia a la tuya</p>
         ${specs ? `<div class="p-specs">${specs}</div>` : ''}
         ${colores}
         ${agotado

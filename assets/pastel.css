@@ -128,3 +128,8 @@ html body .k-total .k-t { color: var(--coral) }
 html body .k-send { background: var(--wa); color: var(--wa-ink); box-shadow: 0 10px 24px rgba(47, 92, 44, .14) }
 html body .k-send svg { fill: currentColor }
 html body .k-clear { color: var(--ink-soft) }
+
+/* ── Marca: lema bajo el nombre y firma en la ficha de producto ─────── */
+.brand-txt { display: flex; flex-direction: column; line-height: 1.05 }
+.brand-tag { font-family: "Nunito", sans-serif; font-weight: 700; font-size: .7rem; color: var(--ink-soft); margin-top: 3px }
+.p-firma { font-family: "Fredoka", sans-serif; font-weight: 500; font-size: .95rem; color: var(--ink); margin: -8px 0 20px }
