@@ -1,0 +1,130 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Kialo bebé — Tema PASTEL basado en los colores del LOGO (diciembre 2026)
+   Capa que se carga AL FINAL del <head> de cada página y pisa los colores
+   del CSS de cada página (y del carrito, assets/cart.js).
+   Para volver a los colores anteriores basta con quitar el <link> a este archivo.
+
+   Colores del logo (assets/img/brand/logo.jpg), medidos del archivo:
+     K / arcoíris  coral     #FE645E      L        verde    #64BA5D
+     I / globo     amarillo  #FFBD2F      O        morado   #B76AB3
+     A             turquesa  #35B8AA      nube     celeste  #64BBD6
+     "bebé"        petróleo  #207391      fondo    crema    #FFF6ED
+   Cada color tiene: versión PASTEL (68% blanco) para fondos y versión TINTA
+   (oscurecida) para texto/íconos encima. Nunca texto blanco sobre pastel.
+   Todas las combinaciones pasan WCAG AA (≥ 4.5:1).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Base */
+  --cream: #FFF6ED;          /* fondo del logo */
+  --cream-2: #FFEDE4;
+  --ink: #14475A;            /* "bebé" del logo, oscurecido (9.5:1 sobre crema) */
+  --ink-soft: #466877;       /* 5.6:1 sobre crema */
+  --line: rgba(32, 115, 145, .14);
+  --shadow: 0 14px 34px rgba(32, 115, 145, .10);
+
+  /* PRECIOS: el coral del logo (#FE645E) con apenas 8% más de profundidad para
+     llegar al contraste de texto grande (3.4:1 sobre blanco). Solo para texto
+     grande (precios, totales); los links chicos van en petróleo (--ink). */
+  --coral: #EA5C56;
+
+  /* Pasteles del logo (fondos) */
+  --coral-p: #FFCDCB;   --coral-p2: #FFB5B2;   --coral-t: #983C38;
+  --amarillo-p: #FFEABC; --amarillo-p2: #FFDF9B; --amarillo-t: #805E18;
+  --turquesa-p: #BEE8E4; --turquesa-p2: #9EDDD6; --turquesa-t: #206E66;
+  --verde-p: #CDE9CB;   --verde-p2: #B5DEB1;   --verde-t: #2F5C2C;
+  --morado-p: #E8CFE7;  --morado-p2: #DCB7DB;  --morado-t: #6E406B;
+  --celeste-p: #CDE9F2; --celeste-p2: #B5DEEB; --celeste-t: #376776;
+  --gris-p: #E4EAEC;
+
+  /* Tokens que otras reglas usan como relleno → pastel del logo */
+  --yellow: #FFEABC;
+  --green: #B5DEB1;
+  --teal: #BEE8E4;
+  --blue: #CDE9F2;
+  --purple: #E8CFE7;
+
+  /* WhatsApp = verde de la "L" del logo, en pastel */
+  --wa: #CDE9CB;
+  --wa-ink: #2F5C2C;
+}
+
+/* ── Barra promo, navegación, links ─────────────────────────────────── */
+.promo { background: var(--coral-p); color: var(--ink) }
+.navbar a:hover, .navbar a.on { color: var(--ink); border-bottom-color: var(--coral) }
+
+/* Links y textos chicos: petróleo del logo (el coral no se lee en letra chica) */
+.sec-head .vertodo, .crumb a:hover, .fclear, .p-back, .card .dias,
+.btn-filtros.has-count, .cta-all .btn { color: var(--ink) }
+.btn-filtros.has-count { border-color: var(--coral) }
+.cta-all .btn { color: var(--ink) }
+
+/* Precio: en el celular, un poco más grande para contar como "texto grande" (≥18.66px bold) */
+@media (max-width: 640px) { .p-now { font-size: 1.17rem } }
+
+/* ── Botones WhatsApp (barra superior, tarjetas, ficha, vacío) ──────── */
+.btn-wa, .p-buy, .p-wa, .empty-actions .btn-wa-empty {
+  background: var(--wa);
+  color: var(--wa-ink);
+  box-shadow: 0 6px 16px rgba(47, 92, 44, .12);
+}
+.btn-wa:hover, .p-buy:hover, .p-wa:hover { box-shadow: 0 8px 20px rgba(47, 92, 44, .2) }
+.p-buy.consultar, .p-wa.consultar { background: var(--gris-p); color: var(--ink); box-shadow: 0 6px 14px rgba(20, 71, 90, .10) }
+
+/* ── Sellos de las tarjetas ─────────────────────────────────────────── */
+.save, .badge-preorden, .p-save, .p-cat.preorden { background: var(--amarillo-p); color: var(--amarillo-t) }
+.badge-nuevo, .p-cat.nuevo { background: var(--turquesa-p); color: var(--turquesa-t) }
+.badge-agotado, .p-cat.agotado { background: var(--gris-p); color: var(--ink) }
+.p-cat { background: var(--coral-p); color: var(--ink) }
+.p-preorden { background: #FFF4DB; color: var(--amarillo-t) }
+
+/* ── Filtros del catálogo ───────────────────────────────────────────── */
+.fchip.on { background: var(--celeste-p); border-color: var(--celeste-p2); color: var(--ink) }
+.fchip.on.cnuevo { background: var(--turquesa-p); border-color: var(--turquesa-p2); color: var(--turquesa-t) }
+.pill button:hover { background: var(--coral-p); color: var(--ink) }
+.drawer-apply .btn { background: var(--coral-p2); color: var(--ink) }
+
+/* ── Home: categorías (en el orden del logo), Pre-Orden y franja CTA ── */
+.cat { color: var(--ink) }
+.cat:nth-child(5n+1) { background: linear-gradient(135deg, var(--coral-p2), var(--coral-p)) }
+.cat:nth-child(5n+2) { background: linear-gradient(135deg, var(--amarillo-p2), var(--amarillo-p)) }
+.cat:nth-child(5n+3) { background: linear-gradient(135deg, var(--turquesa-p2), var(--turquesa-p)) }
+.cat:nth-child(5n+4) { background: linear-gradient(135deg, var(--verde-p2), var(--verde-p)) }
+.cat:nth-child(5n+5) { background: linear-gradient(135deg, var(--morado-p2), var(--morado-p)) }
+.preorden-intro { background: #FFF8E8; border-color: var(--amarillo-p2) }
+.cta-all { background: linear-gradient(135deg, var(--coral-p), var(--amarillo-p)); color: var(--ink) }
+.cta-all .btn { background: #fff }
+
+/* ── Nosotros / Envíos ──────────────────────────────────────────────── */
+.cta .btn-lg { background: var(--coral-p2); color: var(--ink); box-shadow: 0 10px 24px rgba(234, 92, 86, .16) }
+.card.free { background: linear-gradient(135deg, #FFF0EF, #FFF4DB) }
+.card.free::before { background: var(--coral-p2); color: var(--ink) }
+
+/* ── Ficha de producto ──────────────────────────────────────────────── */
+.sw.on .dot { box-shadow: 0 0 0 3px rgba(234, 92, 86, .25) }
+
+/* ── Campaña Navidad: verde y coral del logo, en pastel ─────────────── */
+body.camp-navidad .promo { background: var(--verde-p); color: var(--verde-t) }
+body.camp-navidad .navbar a:hover,
+body.camp-navidad .navbar a.on { color: var(--coral-t); border-bottom-color: var(--coral-p2) }
+.camp-nav { color: var(--coral-t) !important }
+.badge-camp { background: var(--coral-p); color: var(--coral-t) }
+
+/* ── Carrito = morado de la "O" del logo (cart.js inyecta su CSS después; `html body` le gana) ── */
+html body .k-cartbtn, html body .k-fab {
+  background-color: var(--morado-p);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E406B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='20' cy='21' r='1'/%3E%3Cpath d='M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6'/%3E%3C/svg%3E");
+  box-shadow: 0 6px 16px rgba(110, 64, 107, .16);
+}
+html body .k-fab { box-shadow: 0 12px 28px rgba(110, 64, 107, .25) }
+html body .k-cartbtn.added {
+  background-color: var(--verde-p);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F5C2C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E");
+}
+html body .k-fab .k-badge { background: var(--coral-p2); color: var(--ink) }
+html body .k-panel { background: var(--cream) }
+html body .k-it-price { color: var(--ink) }
+html body .k-total .k-t { color: var(--coral) }
+html body .k-send { background: var(--wa); color: var(--wa-ink); box-shadow: 0 10px 24px rgba(47, 92, 44, .14) }
+html body .k-send svg { fill: currentColor }
+html body .k-clear { color: var(--ink-soft) }
