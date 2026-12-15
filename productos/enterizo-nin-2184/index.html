@@ -80,6 +80,10 @@
   .copy{margin-top:8px;font-size:.78rem;color:var(--ink-soft)}
   @media(max-width:760px){.p-grid{grid-template-columns:1fr;gap:22px}.p-gallery{position:static}.p-name{font-size:1.55rem}.p-now{font-size:1.6rem}}
   @media(prefers-reduced-motion:reduce){*{transition:none}}
+
+  /* En el celular se quita el botón grande de WhatsApp de la barra superior:
+     ocupaba la primera pantalla. WhatsApp sigue en cada tarjeta, en la ficha del producto y en el footer. */
+  @media (max-width:640px){.top-in > .btn-wa{display:none}}
 </style>
 </head>
 <body>
@@ -104,7 +108,7 @@
       <div class="p-gallery"><div class="p-main"><img id="pMain" src="/assets/img/productos/1789196172189-703605582.webp" alt="Enterizo niña flores" /></div>
        </div>
       <div class="p-info">
-        <span class="p-cat nuevo">✨ Nuevo</span> <span class="p-cat">Ropa</span>
+        <span class="p-cat">Ropa</span>
         <h1 class="p-name">Enterizo niña flores</h1>
         <div class="p-price"><span class="p-now">S/ 35</span></div>
         <p class="p-detalle">Enterizo de lino para niñas, con diseños florales y estilizado. Ideal para el verano.</p>

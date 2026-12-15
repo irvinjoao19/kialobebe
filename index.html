@@ -678,12 +678,40 @@
       color: var(--ink-soft)
     }
 
+  /* Tarjeta: precio + íconos (WhatsApp / carrito) en una sola fila.
+     El botón de texto "Pedir por WhatsApp" queda solo en la página del producto. */
+  .p-bottom{margin-top:auto}
+  .p-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .p-foot .p-price{margin:0;flex-wrap:wrap;column-gap:6px;row-gap:0;min-width:0}
+  .p-icons{display:flex;gap:7px;flex:none}
+  .p-wa{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--wa);color:#fff;box-shadow:0 6px 14px rgba(37,211,102,.28);transition:transform .12s ease,box-shadow .15s ease}
+  .p-wa .wa-ico{width:19px;height:19px}
+  .p-wa:hover{box-shadow:0 8px 18px rgba(37,211,102,.4)}
+  .p-wa:active{transform:scale(.92)}
+  .p-wa.consultar{background:#6b7280;box-shadow:0 6px 14px rgba(107,114,128,.26)}
+  .p-wa:focus-visible,.p-foot .k-cartbtn:focus-visible{outline:3px solid var(--ink-soft);outline-offset:2px}
+  .p-foot .k-cartbtn{width:38px;height:38px;border-radius:50%;background-size:18px;box-shadow:0 6px 14px rgba(155,111,201,.28)}
+
+    /* Búsquedas rápidas (home) */
+    .quick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 20px }
+    .quick span { font-weight: 700; font-size: .85rem; color: var(--ink-soft) }
+    .quick a { background: #fff; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 15px;
+               font-family: "Fredoka", sans-serif; font-weight: 600; font-size: .92rem; color: var(--ink);
+               box-shadow: 0 4px 12px rgba(120, 100, 70, .06); transition: border-color .15s ease, transform .12s ease }
+    .quick a:hover { border-color: var(--coral) }
+    .quick a:active { transform: scale(.96) }
+
     @media (max-width:640px) {
       .top-search {
         order: 3;
         flex-basis: 100%;
         max-width: none;
         margin-top: 2px
+      }
+
+      .top-search input {
+        font-size: 1rem;
+        padding: 13px 16px 13px 44px
       }
 
       .top-in {
@@ -729,7 +757,27 @@
         animation: none
       }
     }
-  </style>
+
+    /* === CAMPAÑA ESTACIONAL === */
+    @keyframes snowfall {
+      0%   { transform: translateY(-10px) rotate(0deg);   opacity: .9 }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0  }
+    }
+    .snow-wrap  { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden }
+    .snow-flake { position: absolute; top: -30px; animation: snowfall linear infinite; user-select: none;
+                  color: rgba(200, 230, 255, .8); text-shadow: 0 0 4px rgba(120, 180, 255, .4) }
+    .badge-camp { position: absolute; bottom: 10px; right: 10px; background: #c41e1e; color: #fff;
+                  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: .72rem;
+                  padding: 4px 10px; border-radius: 999px; box-shadow: 0 4px 10px rgba(0,0,0,.14); z-index: 2 }
+    body.camp-navidad .promo                               { background: #1a4d2e }
+    body.camp-navidad .navbar a:hover,
+    body.camp-navidad .navbar a.on                         { color: #c41e1e; border-bottom-color: #c41e1e }
+    .camp-nav                                              { color: #c41e1e !important; font-weight: 700 }
+  
+  /* En el celular se quita el botón grande de WhatsApp de la barra superior:
+     ocupaba la primera pantalla. WhatsApp sigue en cada tarjeta, en la ficha del producto y en el footer. */
+  @media (max-width:640px){.top-in > .btn-wa{display:none}}
+</style>
 </head>
 
 <body>
@@ -739,7 +787,7 @@
     <div class="top-in">
       <a class="brand" href="/"><img src="/assets/img/brand/logo.jpg" alt="Kialo bebé" />Kialo bebé</a>
       <form class="top-search" id="searchForm" role="search">
-        <input id="search" type="search" placeholder="Buscar producto" autocomplete="off"
+        <input id="search" type="search" placeholder="Busca: vestido, overol, niña 2 años…" autocomplete="off"
           aria-label="Buscar productos" />
       </form>
       <a class="btn btn-wa" data-wa="¡Hola Kialo bebé! 💛 Quiero hacer una consulta" target="_blank" rel="noopener"><svg
@@ -761,8 +809,15 @@
   </div>
 
   <main class="wrap">
+    <!-- Búsquedas rápidas: atajos a lo más buscado -->
+    <nav class="quick" aria-label="Búsquedas rápidas">
+      <span>Lo más buscado:</span>
+      <a href="/productos/?cat=vestido">👗 Vestidos</a>
+      <a href="/productos/?q=overol">👶 Overoles</a>
+    </nav>
+
     <!-- Lo más nuevo (feed único, más reciente primero) -->
-    <section class="sec" id="secFeed" style="margin-top:28px">
+    <section class="sec" id="secFeed" style="margin-top:18px">
       <div class="sec-head">
         <h2>✨ Lo más nuevo</h2><a class="vertodo" href="/productos/">Ver todo →</a>
       </div>
@@ -860,11 +915,57 @@
       .then(data => init(data))
       .catch(() => { document.getElementById('gridFeed').innerHTML = '<div class="empty">No pudimos cargar los productos. 💛</div>'; });
 
+    function applyCampaña(data) {
+      const camp = data && data.tienda && data.tienda['campaña'];
+      if (!camp || !camp.activa) return;
+      // Qué productos pertenecen a la campaña: los de `codigos` (lista explícita)
+      // o, opcionalmente, los que contienen `badgeQuery` en nombre/desc.
+      const codigos = new Set(Array.isArray(camp.codigos) ? camp.codigos : []);
+      const bq = (camp.badgeQuery || '').toLowerCase();
+      camp.incluye = p => codigos.has(p.codigo) ||
+        (!!bq && (p.nombre + ' ' + (p.desc || '')).toLowerCase().includes(bq));
+      window.KIALO_CAMP = camp;
+      document.body.classList.add('camp-' + camp.tipo);
+      if (camp.promoText) {
+        const promo = document.querySelector('.promo');
+        if (promo) promo.textContent = camp.promoText;
+      }
+      // El chip solo aparece si hay productos en la campaña (evita una página vacía)
+      if (camp.navChip && (data.productos || []).some(camp.incluye)) {
+        const navIn = document.querySelector('.navbar-in');
+        if (navIn) {
+          const a = document.createElement('a');
+          a.href = '/productos/?camp=' + encodeURIComponent(camp.tipo);
+          a.textContent = camp.navChip.emoji + ' ' + camp.navChip.label;
+          a.className = 'camp-nav';
+          navIn.prepend(a);
+        }
+      }
+      if (camp.tipo === 'navidad') {
+        const wrap = document.createElement('div');
+        wrap.className = 'snow-wrap';
+        const chars = ['❄', '❅', '❆'];
+        for (let i = 0; i < 20; i++) {
+          const f = document.createElement('span');
+          f.className = 'snow-flake';
+          f.textContent = chars[i % chars.length];
+          f.style.cssText = 'left:' + (Math.random() * 100).toFixed(1) + '%;'
+            + 'font-size:' + (.7 + Math.random() * 1.1).toFixed(2) + 'rem;'
+            + 'animation-duration:' + (5 + Math.random() * 10).toFixed(1) + 's;'
+            + 'animation-delay:-' + (Math.random() * 12).toFixed(1) + 's;'
+            + 'opacity:' + (.2 + Math.random() * .5).toFixed(2);
+          wrap.appendChild(f);
+        }
+        document.body.appendChild(wrap);
+      }
+    }
+
     function init(DATA) {
       const num = DATA.tienda.whatsapp;
       window.KIALO_WA = num;   // para el carrito (assets/cart.js)
       document.querySelectorAll('[data-wa]').forEach(a => a.href = wa(num, a.dataset.wa));
       document.querySelectorAll('[data-tiktok]').forEach(a => a.href = DATA.tienda.tiktok || '#');
+      applyCampaña(DATA);
 
       // El JSON viene más nuevo primero; mostramos los primeros FEED_MAX
       const prods = DATA.productos || [];
@@ -887,20 +988,22 @@
     function card(p, num) {
       const agotado = !!p.agotado;
       const preorden = esPreorden(p);
+      const campBadge = !agotado && window.KIALO_CAMP && window.KIALO_CAMP.incluye(p)
+        ? `<span class="badge-camp">${esc(window.KIALO_CAMP.navChip ? window.KIALO_CAMP.navChip.emoji : '🎄')}</span>` : '';
       const badges = agotado
         ? `<span class="badge-agotado">Agotado</span>`
-        : `${preorden ? `<span class="badge-preorden">🟡 Pre-Orden</span>` : (p.antes && p.antes > p.precio) ? `<span class="save">Ahorra S/ ${p.antes - p.precio}</span>` : ''}${esNuevo(p) ? `<span class="badge-nuevo">✨ Nuevo</span>` : ''}`;
+        : `${preorden ? `<span class="badge-preorden">🟡 Pre-Orden</span>` : (p.antes && p.antes > p.precio) ? `<span class="save">Ahorra S/ ${p.antes - p.precio}</span>` : ''}${esNuevo(p) ? `<span class="badge-nuevo">✨ Nuevo</span>` : ''}${campBadge}`;
       const old = (p.antes && p.antes > p.precio) ? `<span class="p-old">S/ ${p.antes}</span>` : '';
       const dots = (p.colores && p.colores.length)
         ? `<div class="p-meta">${p.colores.map(c => `<span class="dot" style="background:${hexDe(c)}" title="${esc(c)}"></span>`).join('')}</div>` : '';
       const portada = fotosDe(p)[0] || '';
       const preInfo = preorden ? `<div class="p-preorden">📦 Llegada estimada: ${esc(p.preordenLlegada || '2 a 3 semanas')}</div>` : '';
       const llegada = esc(p.preordenLlegada || '2 a 3 semanas');
-      const boton = agotado
-        ? `<a class="p-buy consultar" target="_blank" rel="noopener" href="${wa(num, consultaMsg(p))}">${WA_SVG}Consultar cuándo llega</a>`
-        : `<a class="p-buy${preorden ? ' js-preorden-buy' : ''}"${preorden ? ` data-llegada="${llegada}"` : ''} target="_blank" rel="noopener" href="${wa(num, pedidoMsg(p))}">${WA_SVG}Pedir por WhatsApp</a>`;
-      const cartBtn = `<button class="k-cartbtn js-add-cart" aria-label="Agregar al carrito" title="Agregar al carrito" data-codigo="${esc(p.codigo)}" data-nombre="${esc(p.nombre)}" data-precio="${p.precio}" data-foto="${esc(portada)}"${preorden ? ` data-preorden="1" data-llegada="${llegada}"` : ''}></button>`;
-      const acciones = agotado ? boton : `<div class="p-actions">${boton}${cartBtn}</div>`;
+      // Íconos circulares: WhatsApp (gris = consultar si está agotado) + carrito.
+      const waBtn = agotado
+        ? `<a class="p-wa consultar" target="_blank" rel="noopener" aria-label="Consultar por WhatsApp cuándo llega" title="Consultar cuándo llega" href="${wa(num, consultaMsg(p))}">${WA_SVG}</a>`
+        : `<a class="p-wa${preorden ? ' js-preorden-buy' : ''}"${preorden ? ` data-llegada="${llegada}"` : ''} target="_blank" rel="noopener" aria-label="Pedir por WhatsApp" title="Pedir por WhatsApp" href="${wa(num, pedidoMsg(p))}">${WA_SVG}</a>`;
+      const cartBtn = agotado ? '' : `<button class="k-cartbtn js-add-cart" aria-label="Agregar al carrito" title="Agregar al carrito" data-codigo="${esc(p.codigo)}" data-nombre="${esc(p.nombre)}" data-precio="${p.precio}" data-foto="${esc(portada)}"${preorden ? ` data-preorden="1" data-llegada="${llegada}"` : ''}></button>`;
       const el = document.createElement('article');
       el.className = 'product';
       el.innerHTML = `
@@ -908,9 +1011,13 @@
         <div class="p-body">
           <a class="p-name" href="${prodUrl(p)}">${esc(p.nombre)}</a>
           ${dots}
-          <div class="p-price"><span class="p-now">S/ ${p.precio}</span>${old}</div>
-          ${preInfo}
-          ${acciones}
+          <div class="p-bottom">
+            ${preInfo}
+            <div class="p-foot">
+              <div class="p-price"><span class="p-now">S/ ${p.precio}</span>${old}</div>
+              <div class="p-icons">${waBtn}${cartBtn}</div>
+            </div>
+          </div>
         </div>`;
       return el;
     }

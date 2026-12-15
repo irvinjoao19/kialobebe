@@ -80,6 +80,10 @@
   .copy{margin-top:8px;font-size:.78rem;color:var(--ink-soft)}
   @media(max-width:760px){.p-grid{grid-template-columns:1fr;gap:22px}.p-gallery{position:static}.p-name{font-size:1.55rem}.p-now{font-size:1.6rem}}
   @media(prefers-reduced-motion:reduce){*{transition:none}}
+
+  /* En el celular se quita el botón grande de WhatsApp de la barra superior:
+     ocupaba la primera pantalla. WhatsApp sigue en cada tarjeta, en la ficha del producto y en el footer. */
+  @media (max-width:640px){.top-in > .btn-wa{display:none}}
 </style>
 </head>
 <body>
@@ -104,7 +108,7 @@
       <div class="p-gallery"><div class="p-main"><img id="pMain" src="/assets/img/productos/1789191837919-438025377.webp" alt="Overol osito niño denim" /></div>
        </div>
       <div class="p-info">
-        <span class="p-cat nuevo">✨ Nuevo</span> <span class="p-cat">Ropa</span>
+        <span class="p-cat">Ropa</span>
         <h1 class="p-name">Overol osito niño denim</h1>
         <div class="p-price"><span class="p-now">S/ 42</span></div>
         <p class="p-detalle">Un overol cómodo y resistente al lavado, perfecto para niño. El denim proporciona una durabilidad y comodidad para el juego.</p>

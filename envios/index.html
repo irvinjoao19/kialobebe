@@ -71,6 +71,10 @@
   .f-links a{display:inline-flex;align-items:center;gap:7px;background:#fff;font-weight:700;font-size:.88rem;padding:9px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(120,100,70,.08)}
   .copy{margin-top:18px;font-size:.8rem;color:var(--ink-soft)}
   @media(max-width:560px){.page-head h1{font-size:1.6rem}.card{padding:24px 18px}}
+
+  /* En el celular se quita el botón grande de WhatsApp de la barra superior:
+     ocupaba la primera pantalla. WhatsApp sigue en cada tarjeta, en la ficha del producto y en el footer. */
+  @media (max-width:640px){.top-in > .btn-wa{display:none}}
 </style>
 </head>
 <body>

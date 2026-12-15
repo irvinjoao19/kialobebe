@@ -126,6 +126,10 @@
   .btn-more{background:#fff;color:var(--ink);font-size:1rem;padding:13px 30px;box-shadow:var(--shadow)}
   .loading,.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--ink-soft);font-weight:700}
   .empty .es-ico{font-size:3rem;display:block;margin-bottom:14px}
+  .empty-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .empty-actions .btn{font-size:.92rem;padding:11px 18px}
+  .empty-actions .btn-clear{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .empty-actions .btn-wa-empty{background:var(--wa);color:#fff;display:inline-flex;align-items:center;gap:8px}
   .empty h3{font-family:"Fredoka",sans-serif;font-size:1.5rem;color:var(--ink);margin-bottom:8px}
 
   /* Drawer (mobile filters) */
@@ -142,6 +146,20 @@
   .f-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .f-links a{display:inline-flex;align-items:center;gap:7px;background:#fff;font-weight:700;font-size:.86rem;padding:9px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(120,100,70,.08)}
   .copy{margin-top:18px;font-size:.78rem;color:var(--ink-soft)}
+
+  /* Tarjeta: precio + íconos (WhatsApp / carrito) en una sola fila.
+     El botón de texto "Pedir por WhatsApp" queda solo en la página del producto. */
+  .p-bottom{margin-top:auto}
+  .p-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .p-foot .p-price{margin:0;flex-wrap:wrap;column-gap:6px;row-gap:0;min-width:0}
+  .p-icons{display:flex;gap:7px;flex:none}
+  .p-wa{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--wa);color:#fff;box-shadow:0 6px 14px rgba(37,211,102,.28);transition:transform .12s ease,box-shadow .15s ease}
+  .p-wa .wa-ico{width:19px;height:19px}
+  .p-wa:hover{box-shadow:0 8px 18px rgba(37,211,102,.4)}
+  .p-wa:active{transform:scale(.92)}
+  .p-wa.consultar{background:#6b7280;box-shadow:0 6px 14px rgba(107,114,128,.26)}
+  .p-wa:focus-visible,.p-foot .k-cartbtn:focus-visible{outline:3px solid var(--ink-soft);outline-offset:2px}
+  .p-foot .k-cartbtn{width:38px;height:38px;border-radius:50%;background-size:18px;box-shadow:0 6px 14px rgba(155,111,201,.28)}
 
   @media (max-width:900px){
     .layout{grid-template-columns:1fr}
@@ -160,13 +178,26 @@
     .page-title{font-size:1.6rem}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none;animation:none}}
+
+  /* === CAMPAÑA ESTACIONAL === */
+  @keyframes snowfall{0%{transform:translateY(-10px) rotate(0deg);opacity:.9}100%{transform:translateY(110vh) rotate(360deg);opacity:0}}
+  .snow-wrap{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+  .snow-flake{position:absolute;top:-30px;animation:snowfall linear infinite;user-select:none;color:rgba(200,230,255,.8);text-shadow:0 0 4px rgba(120,180,255,.4)}
+  .badge-camp{position:absolute;bottom:10px;right:10px;background:#c41e1e;color:#fff;font-family:"Fredoka",sans-serif;font-weight:600;font-size:.72rem;padding:4px 10px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.14);z-index:2}
+  body.camp-navidad .promo{background:#1a4d2e}
+  body.camp-navidad .navbar a:hover,body.camp-navidad .navbar a.on{color:#c41e1e;border-bottom-color:#c41e1e}
+  .camp-nav{color:#c41e1e !important;font-weight:700}
+
+  /* En el celular se quita el botón grande de WhatsApp de la barra superior:
+     ocupaba la primera pantalla. WhatsApp sigue en cada tarjeta, en la ficha del producto y en el footer. */
+  @media (max-width:640px){.top-in > .btn-wa{display:none}}
 </style>
 </head>
 <body>
   <div class="top">
     <div class="top-in">
       <a class="brand" href="/"><img src="/assets/img/brand/logo.jpg" alt="Kialo bebé" />Kialo bebé</a>
-      <div class="top-search"><input id="search" type="search" placeholder="Buscar producto…" autocomplete="off" aria-label="Buscar productos" /></div>
+      <div class="top-search"><input id="search" type="search" placeholder="Busca: vestido, overol, niña 2 años…" autocomplete="off" aria-label="Buscar productos" /></div>
       <a class="btn btn-wa" data-wa="¡Hola Kialo bebé! 💛 Quiero hacer una consulta" target="_blank" rel="noopener"><svg class="wa-ico" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.607zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.521.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.71.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>WhatsApp</a>
     </div>
     <nav class="navbar"><div class="navbar-in">
@@ -300,18 +331,64 @@
     let DATA = null, shown = 0;
     const grid = document.getElementById('grid');
     const moreBtn = document.getElementById('more');
-    const F = { cat:'todos', genero:new Set(), tallas:new Set(), colores:new Set(), pMin:null, pMax:null, nuevo:false, oferta:false, preorden:false, sort:'relevancia', q:'' };
+    const F = { cat:'todos', genero:new Set(), tallas:new Set(), colores:new Set(), pMin:null, pMax:null, nuevo:false, oferta:false, preorden:false, camp:false, sort:'relevancia', q:'' };
 
     fetch('/productos.json?v=' + Date.now())
       .then(r => r.json())
       .then(data => { DATA = data; init(); })
       .catch(() => { grid.innerHTML = '<div class="empty">No pudimos cargar los productos. 💛</div>'; });
 
+    function applyCampaña(data) {
+      const camp = data && data.tienda && data.tienda['campaña'];
+      if (!camp || !camp.activa) return;
+      // Qué productos pertenecen a la campaña: los de `codigos` (lista explícita)
+      // o, opcionalmente, los que contienen `badgeQuery` en nombre/desc.
+      const codigos = new Set(Array.isArray(camp.codigos) ? camp.codigos : []);
+      const bq = (camp.badgeQuery || '').toLowerCase();
+      camp.incluye = p => codigos.has(p.codigo) ||
+        (!!bq && (p.nombre + ' ' + (p.desc || '')).toLowerCase().includes(bq));
+      window.KIALO_CAMP = camp;
+      document.body.classList.add('camp-' + camp.tipo);
+      if (camp.promoText) {
+        const promo = document.querySelector('.promo');
+        if (promo) promo.textContent = camp.promoText;
+      }
+      // El chip solo aparece si hay productos en la campaña (evita una página vacía)
+      if (camp.navChip && (data.productos || []).some(camp.incluye)) {
+        const navIn = document.querySelector('.navbar-in');
+        if (navIn) {
+          const a = document.createElement('a');
+          a.href = '/productos/?camp=' + encodeURIComponent(camp.tipo);
+          a.textContent = camp.navChip.emoji + ' ' + camp.navChip.label;
+          a.className = 'camp-nav';
+          navIn.prepend(a);
+        }
+      }
+      if (camp.tipo === 'navidad') {
+        const wrap = document.createElement('div');
+        wrap.className = 'snow-wrap';
+        const chars = ['❄','❅','❆'];
+        for (let i = 0; i < 20; i++) {
+          const f = document.createElement('span');
+          f.className = 'snow-flake';
+          f.textContent = chars[i % chars.length];
+          f.style.cssText = 'left:' + (Math.random()*100).toFixed(1) + '%;'
+            + 'font-size:' + (.7+Math.random()*1.1).toFixed(2) + 'rem;'
+            + 'animation-duration:' + (5+Math.random()*10).toFixed(1) + 's;'
+            + 'animation-delay:-' + (Math.random()*12).toFixed(1) + 's;'
+            + 'opacity:' + (.2+Math.random()*.5).toFixed(2);
+          wrap.appendChild(f);
+        }
+        document.body.appendChild(wrap);
+      }
+    }
+
     function init(){
       const num = DATA.tienda.whatsapp;
       window.KIALO_WA = num;   // para el carrito (assets/cart.js)
       document.querySelectorAll('[data-wa]').forEach(a => a.href = wa(num, a.dataset.wa));
       document.querySelectorAll('[data-tiktok]').forEach(a => a.href = DATA.tienda.tiktok || '#');
+      applyCampaña(DATA);
 
       buildFilters();
 
@@ -323,6 +400,7 @@
       }
       if (params.get('oferta') === '1') F.oferta = true;
       if (params.get('preorden') === '1') F.preorden = true;
+      if (window.KIALO_CAMP && params.get('camp') === window.KIALO_CAMP.tipo) F.camp = true;
       const qParam = params.get('q');
       if (qParam) { F.q = qParam; document.getElementById('search').value = qParam; }
 
@@ -333,6 +411,7 @@
       if (F.nuevo) document.querySelector('#fFlags [data-flag="nuevo"]')?.classList.add('on');
       if (F.oferta) document.querySelector('#fFlags [data-flag="oferta"]')?.classList.add('on');
       if (F.preorden) document.querySelector('#fFlags [data-flag="preorden"]')?.classList.add('on');
+      if (F.camp) document.querySelector('#fFlags [data-flag="camp"]')?.classList.add('on');
 
       // listeners
       document.getElementById('search').addEventListener('input', e => { F.q = e.target.value; apply(); });
@@ -395,7 +474,10 @@
       const hayNuevo = DATA.productos.some(p => esNuevo(p));
       const hayOferta = DATA.productos.some(p => p.antes && p.antes > p.precio);
       const hayPreorden = DATA.productos.some(p => esPreorden(p));
+      const camp = window.KIALO_CAMP;
+      const hayCamp = !!(camp && camp.navChip && DATA.productos.some(camp.incluye));
       fF.innerHTML =
+        (hayCamp ? `<button class="fchip" data-flag="camp">${esc(camp.navChip.emoji + ' ' + camp.navChip.label)}</button>` : '') +
         (hayNuevo ? `<button class="fchip cnuevo" data-flag="nuevo">✨ Novedades</button>` : '') +
         (hayOferta ? `<button class="fchip" data-flag="oferta">🏷️ En oferta</button>` : '') +
         (hayPreorden ? `<button class="fchip" data-flag="preorden">🟡 Pre-Orden</button>` : '');
@@ -403,6 +485,7 @@
         const on = b.classList.toggle('on');
         if (b.dataset.flag === 'nuevo') F.nuevo = on;
         else if (b.dataset.flag === 'preorden') F.preorden = on;
+        else if (b.dataset.flag === 'camp') F.camp = on;
         else F.oferta = on;
         apply();
       }));
@@ -425,6 +508,7 @@
       if (F.nuevo) items = items.filter(p => esNuevo(p));
       if (F.oferta) items = items.filter(p => p.antes && p.antes > p.precio);
       if (F.preorden) items = items.filter(p => esPreorden(p));
+      if (F.camp) items = items.filter(p => window.KIALO_CAMP.incluye(p));
       const q = norm(F.q).trim();
       if (q) {
         // Cada palabra debe aparecer en ALGÚN campo (búsqueda general por términos).
@@ -442,20 +526,22 @@
     function card(p){
       const agotado = !!p.agotado;
       const preorden = esPreorden(p);
+      const campBadge = !agotado && window.KIALO_CAMP && window.KIALO_CAMP.incluye(p)
+        ? `<span class="badge-camp">${esc(window.KIALO_CAMP.navChip ? window.KIALO_CAMP.navChip.emoji : '🎄')}</span>` : '';
       const badges = agotado
         ? `<span class="badge-agotado">Agotado</span>`
-        : `${preorden ? `<span class="badge-preorden">🟡 Pre-Orden</span>` : (p.antes && p.antes > p.precio) ? `<span class="save">Ahorra S/ ${p.antes - p.precio}</span>` : ''}${esNuevo(p) ? `<span class="badge-nuevo">✨ Nuevo</span>` : ''}`;
+        : `${preorden ? `<span class="badge-preorden">🟡 Pre-Orden</span>` : (p.antes && p.antes > p.precio) ? `<span class="save">Ahorra S/ ${p.antes - p.precio}</span>` : ''}${esNuevo(p) ? `<span class="badge-nuevo">✨ Nuevo</span>` : ''}${campBadge}`;
       const old = (p.antes && p.antes > p.precio) ? `<span class="p-old">S/ ${p.antes}</span>` : '';
       const dots = (p.colores && p.colores.length)
         ? `<div class="p-meta">${p.colores.map(c=>`<span class="dot" style="background:${hexDe(c)}" title="${esc(c)}"></span>`).join('')}</div>` : '';
       const portada = fotosDe(p)[0] || '';
       const preInfo = preorden ? `<div class="p-preorden">📦 Llegada estimada: ${esc(p.preordenLlegada || '2 a 3 semanas')}</div>` : '';
       const llegada = esc(p.preordenLlegada || '2 a 3 semanas');
-      const boton = agotado
-        ? `<a class="p-buy consultar" target="_blank" rel="noopener" href="${wa(DATA.tienda.whatsapp, consultaMsg(p))}">${WA_SVG}Consultar cuándo llega</a>`
-        : `<a class="p-buy${preorden ? ' js-preorden-buy' : ''}"${preorden ? ` data-llegada="${llegada}"` : ''} target="_blank" rel="noopener" href="${wa(DATA.tienda.whatsapp, pedidoMsg(p))}">${WA_SVG}Pedir por WhatsApp</a>`;
-      const cartBtn = `<button class="k-cartbtn js-add-cart" aria-label="Agregar al carrito" title="Agregar al carrito" data-codigo="${esc(p.codigo)}" data-nombre="${esc(p.nombre)}" data-precio="${p.precio}" data-foto="${esc(portada)}"${preorden ? ` data-preorden="1" data-llegada="${llegada}"` : ''}></button>`;
-      const acciones = agotado ? boton : `<div class="p-actions">${boton}${cartBtn}</div>`;
+      // Íconos circulares: WhatsApp (gris = consultar si está agotado) + carrito.
+      const waBtn = agotado
+        ? `<a class="p-wa consultar" target="_blank" rel="noopener" aria-label="Consultar por WhatsApp cuándo llega" title="Consultar cuándo llega" href="${wa(DATA.tienda.whatsapp, consultaMsg(p))}">${WA_SVG}</a>`
+        : `<a class="p-wa${preorden ? ' js-preorden-buy' : ''}"${preorden ? ` data-llegada="${llegada}"` : ''} target="_blank" rel="noopener" aria-label="Pedir por WhatsApp" title="Pedir por WhatsApp" href="${wa(DATA.tienda.whatsapp, pedidoMsg(p))}">${WA_SVG}</a>`;
+      const cartBtn = agotado ? '' : `<button class="k-cartbtn js-add-cart" aria-label="Agregar al carrito" title="Agregar al carrito" data-codigo="${esc(p.codigo)}" data-nombre="${esc(p.nombre)}" data-precio="${p.precio}" data-foto="${esc(portada)}"${preorden ? ` data-preorden="1" data-llegada="${llegada}"` : ''}></button>`;
       const el = document.createElement('article');
       el.className = 'product';
       el.innerHTML = `
@@ -463,9 +549,13 @@
         <div class="p-body">
           <a class="p-name" href="${prodUrl(p)}">${esc(p.nombre)}</a>
           ${dots}
-          <div class="p-price"><span class="p-now">S/ ${p.precio}</span>${old}</div>
-          ${preInfo}
-          ${acciones}
+          <div class="p-bottom">
+            ${preInfo}
+            <div class="p-foot">
+              <div class="p-price"><span class="p-now">S/ ${p.precio}</span>${old}</div>
+              <div class="p-icons">${waBtn}${cartBtn}</div>
+            </div>
+          </div>
         </div>`;
       return el;
     }
@@ -478,13 +568,24 @@
       document.getElementById('count').innerHTML = `<b>${CURRENT.length}</b> producto${CURRENT.length===1?'':'s'}`;
       // pills activos
       renderPills();
+      syncURL();
       // botón filtros (móvil) marca si hay filtros
-      const nFiltros = (F.cat!=='todos'?1:0) + F.genero.size + F.tallas.size + F.colores.size + (F.pMin!=null?1:0) + (F.pMax!=null?1:0) + (F.nuevo?1:0) + (F.oferta?1:0);
+      const nFiltros = (F.cat!=='todos'?1:0) + F.genero.size + F.tallas.size + F.colores.size + (F.pMin!=null?1:0) + (F.pMax!=null?1:0) + (F.nuevo?1:0) + (F.oferta?1:0) + (F.preorden?1:0) + (F.camp?1:0) + (F.q.trim()?1:0);
       document.getElementById('openFiltros').classList.toggle('has-count', nFiltros>0);
       document.getElementById('openFiltros').textContent = nFiltros>0 ? `⚙ Filtros (${nFiltros})` : '⚙ Filtros';
 
       if (!CURRENT.length){
-        grid.innerHTML = `<div class="empty"><span class="es-ico">🔍</span><h3>Sin resultados</h3><p>Prueba quitando algún filtro o buscando otra cosa. 💛</p></div>`;
+        const q = F.q.trim();
+        const msg = q
+          ? `¡Hola Kialo bebé! 💛 Busqué "${q}" en la web y no lo encontré. ¿Lo tienen o lo pueden traer por pre-orden?`
+          : '¡Hola Kialo bebé! 💛 Estoy buscando un modelito que no encontré en la web. ¿Me ayudan?';
+        grid.innerHTML = `<div class="empty"><span class="es-ico">🔍</span><h3>Sin resultados${q ? ` para "${esc(q)}"` : ''}</h3>
+          <p>Prueba quitando algún filtro o buscando otra cosa. 💛</p>
+          <div class="empty-actions">
+            <button class="btn btn-clear" id="emptyClear">Limpiar búsqueda y filtros</button>
+            <a class="btn btn-wa-empty" target="_blank" rel="noopener" href="${wa(DATA.tienda.whatsapp, msg)}">${WA_SVG}¿No lo encuentras? Pídelo por WhatsApp</a>
+          </div></div>`;
+        document.getElementById('emptyClear').addEventListener('click', clearAll);
         moreBtn.style.display = 'none';
         return;
       }
@@ -512,6 +613,11 @@
       if (F.pMax != null) pills.push(pill('pmax', 'Hasta S/'+F.pMax));
       if (F.nuevo) pills.push(pill('nuevo', '✨ Novedades'));
       if (F.oferta) pills.push(pill('oferta', '🏷️ En oferta'));
+      if (F.preorden) pills.push(pill('preorden', '🟡 Pre-Orden'));
+      if (F.camp && window.KIALO_CAMP && window.KIALO_CAMP.navChip) {
+        pills.push(pill('camp', window.KIALO_CAMP.navChip.emoji + ' ' + window.KIALO_CAMP.navChip.label));
+      }
+      if (F.q.trim()) pills.unshift(pill('q', '🔍 "' + F.q.trim() + '"'));
       cont.innerHTML = pills.join('');
       cont.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => clearOne(b.dataset.clear)));
     }
@@ -523,15 +629,33 @@
       else if (key === 'pmax') { F.pMax=null; document.getElementById('pMax').value=''; }
       else if (key === 'nuevo') { F.nuevo=false; document.querySelector('#fFlags [data-flag="nuevo"]')?.classList.remove('on'); }
       else if (key === 'oferta') { F.oferta=false; document.querySelector('#fFlags [data-flag="oferta"]')?.classList.remove('on'); }
+      else if (key === 'preorden') { F.preorden=false; document.querySelector('#fFlags [data-flag="preorden"]')?.classList.remove('on'); }
+      else if (key === 'camp') { F.camp=false; document.querySelector('#fFlags [data-flag="camp"]')?.classList.remove('on'); }
+      else if (key === 'q') { F.q=''; document.getElementById('search').value=''; }
       else if (key.startsWith('genero:')) { const v=key.slice(7); F.genero.delete(v); document.querySelector(`#fGenero [data-g="${CSS.escape(v)}"]`)?.classList.remove('on'); }
       else if (key.startsWith('talla:')) { const v=key.slice(6); F.tallas.delete(v); document.querySelector(`#fTallas [data-t="${CSS.escape(v)}"]`)?.classList.remove('on'); }
       else if (key.startsWith('color:')) { const v=key.slice(6); F.colores.delete(v); document.querySelector(`#fColores [data-color="${CSS.escape(v)}"]`)?.classList.remove('on'); }
       apply();
     }
 
+    // Refleja búsqueda y filtros principales en la URL (sin recargar), para que
+    // "atrás" desde un producto y los links compartidos conserven la búsqueda.
+    function syncURL(){
+      const p = new URLSearchParams();
+      if (F.cat !== 'todos') p.set('cat', F.cat); else if (F.nuevo) p.set('cat', 'novedades');
+      if (F.oferta) p.set('oferta', '1');
+      if (F.preorden) p.set('preorden', '1');
+      if (F.camp && window.KIALO_CAMP) p.set('camp', window.KIALO_CAMP.tipo);
+      if (F.q.trim()) p.set('q', F.q.trim());
+      const qs = p.toString();
+      const url = location.pathname + (qs ? '?' + qs : '');
+      if (url !== location.pathname + location.search) history.replaceState(null, '', url);
+    }
+
     function clearAll(){
       F.cat='todos'; F.genero.clear(); F.tallas.clear(); F.colores.clear();
-      F.pMin=null; F.pMax=null; F.nuevo=false; F.oferta=false;
+      F.pMin=null; F.pMax=null; F.nuevo=false; F.oferta=false; F.preorden=false; F.camp=false;
+      F.q=''; document.getElementById('search').value='';
       document.getElementById('pMin').value=''; document.getElementById('pMax').value='';
       document.querySelectorAll('.fchip').forEach(x=>x.classList.remove('on'));
       document.querySelectorAll('#fColores .sw').forEach(x=>x.classList.remove('on'));
